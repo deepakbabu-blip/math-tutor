@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscription Manager - Intent Research & Email Updates</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .email-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .email-input-group input {
+            flex: 1;
+        }
+
+        .email-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .email-tag {
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .email-tag button {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .email-tag button:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+
+        .subscriptions-list {
+            margin-top: 30px;
+        }
+
+        .subscription-item {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: box-shadow 0.3s;
+        }
+
+        .subscription-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .subscription-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .subscription-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .subscription-meta {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .subscription-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-paused {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 Subscription Manager</h1>
+            <p>Get automated email updates on topics you care about</p>
+        </div>
+
+        <div id="alerts"></div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 20px;">Create New Subscription</h2>
+            <form id="subscriptionForm">
+                <div class="form-group">
+                    <label for="intent">Intent / Topic *</label>
+                    <input type="text" id="intent" name="intent" required 
+                           placeholder="e.g., Artificial Intelligence, Climate Change, Space Exploration">
+                </div>
+
+                <div class="form-group">
+                    <label for="emailInput">Email Addresses *</label>
+                    <div class="email-input-group">
+                        <input type="email" id="emailInput" placeholder="Enter email address">
+                        <button type="button" class="btn btn-secondary" onclick="addEmail()">Add</button>
+                    </div>
+                    <div id="emailTags" class="email-tags"></div>
+                </div>
+
+                <button type="submit" class="btn">Create Subscription</button>
+            </form>
+        </div>
+
+        <div class="card subscriptions-list">
+            <h2 style="margin-bottom: 20px;">Your Subscriptions</h2>
+            <div id="subscriptionsList">
+                <div class="loading">Loading subscriptions...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let emails = [];
+
+        function showAlert(message, type = 'info') {
+            const alertsDiv = document.getElementById('alerts');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alertsDiv.appendChild(alert);
+            setTimeout(() => alert.remove(), 5000);
+        }
+
+        function addEmail() {
+            const emailInput = document.getElementById('emailInput');
+            const email = emailInput.value.trim();
+            
+            if (email && isValidEmail(email)) {
+                if (!emails.includes(email)) {
+                    emails.push(email);
+                    updateEmailTags();
+                    emailInput.value = '';
+                } else {
+                    showAlert('Email already added', 'error');
+                }
+            } else {
+                showAlert('Please enter a valid email address', 'error');
+            }
+        }
+
+        function removeEmail(email) {
+            emails = emails.filter(e => e !== email);
+            updateEmailTags();
+        }
+
+        function updateEmailTags() {
+            const tagsDiv = document.getElementById('emailTags');
+            tagsDiv.innerHTML = emails.map(email => `
+                <div class="email-tag">
+                    ${email}
+                    <button onclick="removeEmail('${email}')">×</button>
+                </div>
+            `).join('');
+        }
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        document.getElementById('emailInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addEmail();
+            }
+        });
+
+        document.getElementById('subscriptionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (emails.length === 0) {
+                showAlert('Please add at least one email address', 'error');
+                return;
+            }
+
+            const intent = document.getElementById('intent').value.trim();
+            
+            if (!intent) {
+                showAlert('Please enter an intent/topic', 'error');
+                return;
+            }
+
+            const requestBody = {
+                intent,
+                email_ids: emails
+            };
+            
+            console.log('Creating subscription:', requestBody);
+            console.log('API Base:', API_BASE);
+
+            try {
+                const response = await fetch(`${API_BASE}/subscriptions`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response ok:', response.ok);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Subscription created:', data);
+                    showAlert('Subscription created successfully!', 'success');
+                    document.getElementById('subscriptionForm').reset();
+                    emails = [];
+                    updateEmailTags();
+                    loadSubscriptions();
+                } else {
+                    let errorMessage = 'Failed to create subscription';
+                    try {
+                        const error = await response.json();
+                        console.error('API error:', error);
+                        errorMessage = error.detail || error.message || errorMessage;
+                    } catch (e) {
+                        console.error('Failed to parse error response:', e);
+                        errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+                    }
+                    showAlert(errorMessage, 'error');
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                const errorMessage = error.message || 'Failed to fetch';
+                showAlert(`Error creating subscription: ${errorMessage}. Check browser console for details.`, 'error');
+            }
+        });
+
+        async function loadSubscriptions() {
+            const listDiv = document.getElementById('subscriptionsList');
+            listDiv.innerHTML = '<div class="loading">Loading subscriptions...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/subscriptions`);
+                if (response.ok) {
+                    const data = await response.json();
+                    displaySubscriptions(data.subscriptions);
+                } else {
+                    listDiv.innerHTML = '<div class="empty-state">Failed to load subscriptions</div>';
+                }
+            } catch (error) {
+                listDiv.innerHTML = `<div class="empty-state">Error: ${error.message}</div>`;
+            }
+        }
+
+        function displaySubscriptions(subscriptions) {
+            const listDiv = document.getElementById('subscriptionsList');
+            
+            if (subscriptions.length === 0) {
+                listDiv.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                        <p>No subscriptions yet. Create one above to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listDiv.innerHTML = subscriptions.map(sub => {
+                const created = new Date(sub.created_at).toLocaleDateString();
+                const nextSend = new Date(sub.next_send).toLocaleString();
+                const lastSent = sub.last_sent ? new Date(sub.last_sent).toLocaleString() : 'Never';
+                const statusClass = sub.status === 'active' ? 'status-active' : 'status-paused';
+                
+                return `
+                    <div class="subscription-item">
+                        <div class="subscription-header">
+                            <div>
+                                <div class="subscription-title">
+                                    ${sub.intent}
+                                    <span class="status-badge ${statusClass}">${sub.status}</span>
+                                </div>
+                                <div class="subscription-meta">
+                                    <strong>Emails:</strong> ${sub.email_ids.join(', ')}<br>
+                                    <strong>Frequency:</strong> ${sub.frequency}<br>
+                                    <strong>Created:</strong> ${created}<br>
+                                    <strong>Last Sent:</strong> ${lastSent}<br>
+                                    <strong>Next Send:</strong> ${nextSend}
+                                </div>
+                            </div>
+                            <div class="subscription-actions">
+                                <button class="btn btn-success btn-small" onclick="sendNow('${sub.subscription_id}')">
+                                    Send Now
+                                </button>
+                                <button class="btn btn-secondary btn-small" onclick="toggleStatus('${sub.subscription_id}', '${sub.status}')">
+                                    ${sub.status === 'active' ? 'Pause' : 'Activate'}
+                                </button>
+                                <button class="btn btn-danger btn-small" onclick="deleteSubscription('${sub.subscription_id}')">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function sendNow(subscriptionId) {
+            try {
+                const response = await fetch(`${API_BASE}/subscriptions/${subscriptionId}/send-now`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    showAlert('Email sent successfully!', 'success');
+                    loadSubscriptions();
+                } else {
+                    const error = await response.json();
+                    showAlert(error.detail || 'Failed to send email', 'error');
+                }
+            } catch (error) {
+                showAlert('Error sending email: ' + error.message, 'error');
+            }
+        }
+
+        async function toggleStatus(subscriptionId, currentStatus) {
+            const newStatus = currentStatus === 'active' ? 'paused' : 'active';
+            
+            try {
+                const response = await fetch(`${API_BASE}/subscriptions/${subscriptionId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        status: newStatus
+                    })
+                });
+
+                if (response.ok) {
+                    showAlert(`Subscription ${newStatus}`, 'success');
+                    loadSubscriptions();
+                } else {
+                    const error = await response.json();
+                    showAlert(error.detail || 'Failed to update subscription', 'error');
+                }
+            } catch (error) {
+                showAlert('Error updating subscription: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteSubscription(subscriptionId) {
+            if (!confirm('Are you sure you want to delete this subscription?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/subscriptions/${subscriptionId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok || response.status === 204) {
+                    showAlert('Subscription deleted successfully', 'success');
+                    loadSubscriptions();
+                } else {
+                    const error = await response.json();
+                    showAlert(error.detail || 'Failed to delete subscription', 'error');
+                }
+            } catch (error) {
+                showAlert('Error deleting subscription: ' + error.message, 'error');
+            }
+        }
+
+        // Load subscriptions on page load
+        loadSubscriptions();
+        
+        // Refresh subscriptions every 30 seconds
+        setInterval(loadSubscriptions, 30000);
+    </script>
+</body>
+</html>
+

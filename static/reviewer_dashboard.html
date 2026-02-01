@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviewer Agent - Analytics Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .controls select, .controls button {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+        }
+
+        .controls button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+
+        .controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-card .label {
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-container h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #c33;
+        }
+
+        .table-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .score-excellent {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .score-good {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .score-fair {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .score-poor {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .trace-link {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .trace-link:hover {
+            color: #764ba2;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            overflow: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .trace-detail-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .trace-detail-section h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .trace-timeline {
+            margin: 20px 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .timeline-bar {
+            width: 4px;
+            background: #667eea;
+            margin-right: 15px;
+            height: 40px;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .timeline-meta {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .json-viewer {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Reviewer Agent Analytics</h1>
+            <p>Usage and Quality Metrics Dashboard</p>
+        </div>
+        
+        <div class="content">
+            <div class="controls">
+                <label for="daysSelect">Time Period:</label>
+                <select id="daysSelect" onchange="loadMetrics()">
+                    <option value="1">Last 24 Hours</option>
+                    <option value="7" selected>Last 7 Days</option>
+                    <option value="30">Last 30 Days</option>
+                </select>
+                <button onclick="loadMetrics()">🔄 Refresh</button>
+            </div>
+
+            <div id="errorMessage" class="error" style="display: none;"></div>
+            <div id="loadingMessage" class="loading">Loading metrics...</div>
+
+            <div id="dashboardContent" style="display: none;">
+                <!-- Stats Cards -->
+                <div class="stats-grid" id="statsGrid"></div>
+
+                <!-- Charts -->
+                <div class="chart-container">
+                    <h3>📈 Daily Request Trends</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>📊 Request Distribution by Type</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="typeChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>⭐ Average Quality Scores</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="scoresChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>🎯 Score Distribution</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Daily Breakdown Table -->
+                <div class="table-container">
+                    <h3 style="color: #667eea; margin-bottom: 20px;">📅 Daily Breakdown</h3>
+                    <table id="dailyTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Total Requests</th>
+                                <th>Successful</th>
+                                <th>Failed</th>
+                                <th>Success Rate</th>
+                                <th>Avg Latency (ms)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dailyTableBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Traces Table -->
+                <div class="table-container">
+                    <h3 style="color: #667eea; margin-bottom: 20px;">🔍 Recent Traces</h3>
+                    <table id="tracesTable">
+                        <thead>
+                            <tr>
+                                <th>Trace ID</th>
+                                <th>Timestamp</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Latency</th>
+                                <th>Overall Score</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tracesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trace Detail Modal -->
+    <div id="traceModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeTraceModal()">&times;</span>
+            <h2 style="color: #667eea; margin-bottom: 20px;">🔍 Trace Details</h2>
+            <div id="traceDetailContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let API_BASE_URL = window.location.origin;
+        if (API_BASE_URL === 'file://' || API_BASE_URL === '' || API_BASE_URL.startsWith('file://')) {
+            API_BASE_URL = 'http://localhost:8000';
+        }
+
+        let dailyChart, typeChart, scoresChart, distributionChart;
+
+        async function loadMetrics() {
+            const days = document.getElementById('daysSelect').value;
+            const loadingEl = document.getElementById('loadingMessage');
+            const contentEl = document.getElementById('dashboardContent');
+            const errorEl = document.getElementById('errorMessage');
+            
+            loadingEl.style.display = 'block';
+            contentEl.style.display = 'none';
+            errorEl.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/reviewer/metrics/summary?days=${days}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                
+                displayMetrics(data);
+                loadingEl.style.display = 'none';
+                contentEl.style.display = 'block';
+            } catch (error) {
+                console.error('Error loading metrics:', error);
+                loadingEl.style.display = 'none';
+                errorEl.textContent = `Failed to load metrics: ${error.message}`;
+                errorEl.style.display = 'block';
+            }
+        }
+
+        function displayMetrics(data) {
+            const { usage, quality, period_days } = data;
+
+            // Display stats cards
+            displayStatsCards(usage, quality, period_days);
+
+            // Display charts
+            displayDailyChart(usage.daily_breakdown);
+            displayTypeChart(usage.total_by_type);
+            displayScoresChart(quality.avg_scores);
+            displayDistributionChart(quality.score_distribution);
+
+            // Display daily table
+            displayDailyTable(usage.daily_breakdown);
+        }
+
+        function displayStatsCards(usage, quality, periodDays) {
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <h3>Total Requests</h3>
+                    <div class="value">${usage.total_requests}</div>
+                    <div class="label">Last ${periodDays} days</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Success Rate</h3>
+                    <div class="value">${usage.success_rate.toFixed(1)}%</div>
+                    <div class="label">${usage.successful_requests} successful</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Avg Latency</h3>
+                    <div class="value">${Math.round(usage.avg_latency_ms)}ms</div>
+                    <div class="label">Response time</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Reviews</h3>
+                    <div class="value">${quality.total_reviews}</div>
+                    <div class="label">With quality scores</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Avg Overall Score</h3>
+                    <div class="value">${quality.avg_scores.overall ? quality.avg_scores.overall.toFixed(1) : 'N/A'}</div>
+                    <div class="label">Out of 10</div>
+                </div>
+            `;
+        }
+
+        function displayDailyChart(dailyData) {
+            const ctx = document.getElementById('dailyChart').getContext('2d');
+            
+            if (dailyChart) {
+                dailyChart.destroy();
+            }
+
+            const labels = dailyData.map(d => d.date);
+            const totalData = dailyData.map(d => d.total);
+            const successData = dailyData.map(d => d.successful);
+            const failedData = dailyData.map(d => d.failed);
+
+            dailyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Total Requests',
+                            data: totalData,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Successful',
+                            data: successData,
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Failed',
+                            data: failedData,
+                            borderColor: '#dc3545',
+                            backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayTypeChart(typeData) {
+            const ctx = document.getElementById('typeChart').getContext('2d');
+            
+            if (typeChart) {
+                typeChart.destroy();
+            }
+
+            const labels = Object.keys(typeData);
+            const data = Object.values(typeData);
+
+            typeChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            '#667eea',
+                            '#764ba2',
+                            '#f093fb',
+                            '#4facfe'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayScoresChart(scores) {
+            const ctx = document.getElementById('scoresChart').getContext('2d');
+            
+            if (scoresChart) {
+                scoresChart.destroy();
+            }
+
+            const labels = Object.keys(scores);
+            const data = Object.values(scores);
+
+            scoresChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.map(l => l.charAt(0).toUpperCase() + l.slice(1)),
+                    datasets: [{
+                        label: 'Average Score',
+                        data: data,
+                        backgroundColor: data.map(score => {
+                            if (score >= 8.5) return '#28a745';
+                            if (score >= 7.0) return '#17a2b8';
+                            if (score >= 5.0) return '#ffc107';
+                            return '#dc3545';
+                        })
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayDistributionChart(distribution) {
+            const ctx = document.getElementById('distributionChart').getContext('2d');
+            
+            if (distributionChart) {
+                distributionChart.destroy();
+            }
+
+            const labels = Object.keys(distribution);
+            const data = Object.values(distribution);
+
+            distributionChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels.map(l => l.charAt(0).toUpperCase() + l.slice(1)),
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            '#28a745',
+                            '#17a2b8',
+                            '#ffc107',
+                            '#dc3545'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayDailyTable(dailyData) {
+            const tbody = document.getElementById('dailyTableBody');
+            tbody.innerHTML = dailyData.map(d => {
+                const successRate = d.total > 0 ? (d.successful / d.total * 100).toFixed(1) : 0;
+                return `
+                    <tr>
+                        <td>${d.date}</td>
+                        <td>${d.total}</td>
+                        <td>${d.successful}</td>
+                        <td>${d.failed}</td>
+                        <td>${successRate}%</td>
+                        <td>${Math.round(d.avg_latency_ms)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function loadTraces() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/reviewer/traces?limit=20`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                displayTraces(data.traces);
+            } catch (error) {
+                console.error('Error loading traces:', error);
+            }
+        }
+
+        function displayTraces(traces) {
+            const tbody = document.getElementById('tracesTableBody');
+            tbody.innerHTML = traces.map(trace => {
+                const timestamp = new Date(trace.timestamp).toLocaleString();
+                const status = trace.success ? 
+                    '<span class="status-badge status-success">Success</span>' :
+                    '<span class="status-badge status-error">Failed</span>';
+                const overallScore = trace.scores?.overall ? trace.scores.overall.toFixed(1) : 'N/A';
+                
+                return `
+                    <tr>
+                        <td><code style="font-size: 0.85em;">${trace.trace_id.substring(0, 20)}...</code></td>
+                        <td>${timestamp}</td>
+                        <td>${trace.input_type}</td>
+                        <td>${status}</td>
+                        <td>${Math.round(trace.latency_ms)}ms</td>
+                        <td>${overallScore}</td>
+                        <td>
+                            <span class="trace-link" onclick="viewTrace('${trace.trace_id}')">View Details</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function viewTrace(traceId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/reviewer/traces/${traceId}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const trace = await response.json();
+                displayTraceDetail(trace);
+                document.getElementById('traceModal').style.display = 'block';
+            } catch (error) {
+                console.error('Error loading trace:', error);
+                alert(`Failed to load trace: ${error.message}`);
+            }
+        }
+
+        function displayTraceDetail(trace) {
+            const content = document.getElementById('traceDetailContent');
+            const timestamp = new Date(trace.timestamp).toLocaleString();
+            const status = trace.success ? 
+                '<span class="status-badge status-success">Success</span>' :
+                '<span class="status-badge status-error">Failed</span>';
+            
+            let spansHtml = '';
+            if (trace.spans && trace.spans.length > 0) {
+                spansHtml = trace.spans.map(span => `
+                    <div class="timeline-item">
+                        <div class="timeline-bar"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-name">${span.name}</div>
+                            <div class="timeline-meta">
+                                Duration: ${Math.round(span.duration_ms)}ms
+                                ${span.error ? ` | Error: ${span.error}` : ''}
+                            </div>
+                            ${span.metadata && Object.keys(span.metadata).length > 0 ? 
+                                `<pre class="json-viewer" style="margin-top: 10px;">${JSON.stringify(span.metadata, null, 2)}</pre>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                spansHtml = '<p style="color: #999;">No spans recorded</p>';
+            }
+
+            content.innerHTML = `
+                <div class="trace-detail-section">
+                    <h4>📋 Trace Information</h4>
+                    <p><strong>Trace ID:</strong> <code>${trace.trace_id}</code></p>
+                    <p><strong>Timestamp:</strong> ${timestamp}</p>
+                    <p><strong>Status:</strong> ${status}</p>
+                    <p><strong>Input Type:</strong> ${trace.input_type}</p>
+                    <p><strong>Content Length:</strong> ${trace.content_length} characters</p>
+                    <p><strong>Total Latency:</strong> ${Math.round(trace.latency_ms)}ms</p>
+                    ${trace.error ? `<p><strong>Error:</strong> <span style="color: #dc3545;">${trace.error}</span></p>` : ''}
+                </div>
+
+                <div class="trace-detail-section">
+                    <h4>📥 Input Data</h4>
+                    <pre class="json-viewer">${JSON.stringify(trace.input_data || {}, null, 2)}</pre>
+                </div>
+
+                <div class="trace-detail-section">
+                    <h4>📤 Output Data</h4>
+                    ${trace.output_data ? 
+                        `<pre class="json-viewer">${JSON.stringify(trace.output_data, null, 2)}</pre>` :
+                        '<p style="color: #999;">No output data (request failed)</p>'
+                    }
+                </div>
+
+                <div class="trace-detail-section">
+                    <h4>⭐ Quality Scores</h4>
+                    ${trace.scores && Object.keys(trace.scores).length > 0 ?
+                        `<pre class="json-viewer">${JSON.stringify(trace.scores, null, 2)}</pre>` :
+                        '<p style="color: #999;">No scores available</p>'
+                    }
+                </div>
+
+                <div class="trace-detail-section">
+                    <h4>⏱️ Execution Timeline</h4>
+                    <div class="trace-timeline">
+                        ${spansHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function closeTraceModal() {
+            document.getElementById('traceModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('traceModal');
+            if (event.target == modal) {
+                closeTraceModal();
+            }
+        }
+
+        // Load metrics on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadMetrics();
+            loadTraces();
+            // Auto-refresh every 30 seconds
+            setInterval(() => {
+                loadMetrics();
+                loadTraces();
+            }, 30000);
+        });
+    </script>
+</body>
+</html>
+

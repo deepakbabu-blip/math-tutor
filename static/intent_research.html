@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intent Research & Email Sender</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="email"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .email-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .email-input-group input {
+            flex: 1;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .email-list {
+            margin-top: 15px;
+        }
+
+        .email-tag {
+            display: inline-flex;
+            align-items: center;
+            background: #f0f0f0;
+            padding: 8px 12px;
+            border-radius: 20px;
+            margin: 5px 5px 5px 0;
+            font-size: 0.9em;
+        }
+
+        .email-tag span {
+            margin-right: 8px;
+        }
+
+        .email-tag button {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 1.2em;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .email-tag button:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            margin-top: 20px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .result h3 {
+            margin-bottom: 10px;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+
+        .info-box p {
+            margin: 5px 0;
+            color: #1976D2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Intent Research & Email Sender</h1>
+            <p>Research any topic from the web and send summaries via email</p>
+        </div>
+        
+        <div class="content">
+            <div class="info-box">
+                <p><strong>How it works:</strong></p>
+                <p>1. Enter a topic/intent you want to research</p>
+                <p>2. Add email addresses to send the summary to</p>
+                <p>3. Click "Research & Send" to search the web and email the results</p>
+            </div>
+
+            <form id="researchForm">
+                <div class="form-group">
+                    <label for="intent">Intent / Topic to Research *</label>
+                    <input 
+                        type="text" 
+                        id="intent" 
+                        name="intent" 
+                        placeholder="e.g., Artificial Intelligence, Climate Change, Latest Tech News"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <div class="email-input-group">
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            placeholder="Enter email address"
+                        >
+                        <button type="button" class="btn btn-secondary" id="addEmailBtn">Add</button>
+                    </div>
+                    <div class="email-list" id="emailList"></div>
+                    <small style="color: #666; display: block; margin-top: 5px;">Add at least one email address above</small>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-secondary" id="testConnectionBtn" style="flex: 1;">
+                        🔌 Test Connection
+                    </button>
+                    <button type="submit" class="btn btn-primary submit-btn" id="submitBtn" style="flex: 2;">
+                        🔍 Research & Send Email
+                    </button>
+                </div>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Researching topic and sending emails...</p>
+            </div>
+
+            <div class="result" id="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const emailList = [];
+        const emailInput = document.getElementById('email');
+        const addEmailBtn = document.getElementById('addEmailBtn');
+        const emailListDiv = document.getElementById('emailList');
+        const researchForm = document.getElementById('researchForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+
+        // Add email to list
+        addEmailBtn.addEventListener('click', () => {
+            const email = emailInput.value.trim();
+            if (email && isValidEmail(email)) {
+                if (!emailList.includes(email)) {
+                    emailList.push(email);
+                    updateEmailList();
+                    emailInput.value = '';
+                } else {
+                    alert('This email is already added');
+                }
+            } else {
+                alert('Please enter a valid email address');
+            }
+        });
+
+        // Add email on Enter key
+        emailInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addEmailBtn.click();
+            }
+        });
+
+        // Remove email from list
+        function removeEmail(email) {
+            const index = emailList.indexOf(email);
+            if (index > -1) {
+                emailList.splice(index, 1);
+                updateEmailList();
+            }
+        }
+
+        // Update email list display
+        function updateEmailList() {
+            emailListDiv.innerHTML = emailList.map(email => `
+                <div class="email-tag">
+                    <span>${email}</span>
+                    <button type="button" onclick="removeEmail('${email}')" title="Remove">×</button>
+                </div>
+            `).join('');
+        }
+
+        // Email validation
+        function isValidEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Form submission
+        researchForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const intent = document.getElementById('intent').value.trim();
+            
+            if (!intent) {
+                showResult('error', 'Please enter an intent/topic to research');
+                return;
+            }
+
+            if (emailList.length === 0) {
+                // Highlight the email input field
+                emailInput.style.borderColor = '#dc3545';
+                emailInput.focus();
+                showResult('error', 'Please add at least one email address before submitting');
+                return;
+            }
+            
+            // Reset email input styling if emails are present
+            emailInput.style.borderColor = '';
+
+            // Show loading
+            loading.classList.add('active');
+            result.classList.remove('active');
+            submitBtn.disabled = true;
+
+            try {
+                // Use absolute URL to avoid path issues
+                const apiUrl = window.location.origin + '/intent-research/research-and-send';
+                
+                console.log('Sending request to:', apiUrl);
+                console.log('Request data:', { intent, email_ids: emailList });
+                
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        intent: intent,
+                        email_ids: emailList
+                    })
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response OK:', response.ok);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Server error (${response.status}): ${errorText}`);
+                }
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showResult('success', `
+                        <h3>✅ Success!</h3>
+                        <p><strong>Intent:</strong> ${data.intent}</p>
+                        <p><strong>Message:</strong> ${data.message}</p>
+                        <p><strong>Emails sent to:</strong> ${data.email_recipients.join(', ')}</p>
+                    `);
+                } else {
+                    showResult('error', `
+                        <h3>❌ Error</h3>
+                        <p><strong>Message:</strong> ${data.message || data.detail || 'Unknown error'}</p>
+                        ${data.error ? `<p><strong>Error:</strong> ${data.error}</p>` : ''}
+                        ${!data.success && data.message && (data.message.includes('SMTP') || data.message.includes('Resend') || data.message.includes('email')) ? 
+                            '<div style="background: #fff3cd; border: 1px solid #ffc107; padding: 15px; border-radius: 5px; margin-top: 15px;">' +
+                            '<h4 style="margin-top: 0;">📧 Email Configuration Required</h4>' +
+                            '<p><strong>To enable email sending:</strong></p>' +
+                            '<ol style="margin: 10px 0; padding-left: 20px;">' +
+                            '<li>Open your <code>.env</code> file</li>' +
+                            '<li>Set <code>RESEND_API_KEY</code> with your Resend API key</li>' +
+                            '<li>Get your API key from: <a href="https://resend.com/api-keys" target="_blank">https://resend.com/api-keys</a></li>' +
+                            '<li>Set <code>FROM_EMAIL</code> to your verified sender email</li>' +
+                            '<li>Restart the server after updating .env</li>' +
+                            '</ol>' +
+                            '<p>See <code>INTENT_RESEARCH_README.md</code> for detailed instructions.</p>' +
+                            '</div>' : ''}
+                    `);
+                }
+            } catch (error) {
+                let errorMessage = error.message;
+                if (errorMessage.includes('Failed to fetch') || errorMessage.includes('NetworkError')) {
+                    errorMessage += '<br><br><strong>Troubleshooting:</strong><ul>' +
+                        '<li><strong>Restart the server:</strong> Stop it (Ctrl+C) and restart with: <code>uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload</code></li>' +
+                        '<li><strong>Hard refresh the page:</strong> Press Ctrl+Shift+R (or Cmd+Shift+R on Mac) to clear cache</li>' +
+                        '<li><strong>Check server is running:</strong> Visit <a href="/health" target="_blank">/health</a> - should return {"status":"healthy"}</li>' +
+                        '<li><strong>Verify endpoint:</strong> Check <a href="/docs" target="_blank">/docs</a> for "Intent Research" section</li>' +
+                        '<li><strong>Browser console:</strong> Press F12 and check Console tab for detailed errors</li>' +
+                        '</ul>';
+                }
+                showResult('error', `
+                    <h3>❌ Error</h3>
+                    <p>${errorMessage}</p>
+                `);
+            } finally {
+                loading.classList.remove('active');
+                submitBtn.disabled = false;
+            }
+        });
+
+        function showResult(type, message) {
+            result.className = `result ${type} active`;
+            result.innerHTML = message;
+            result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Make removeEmail available globally for onclick
+        window.removeEmail = removeEmail;
+
+        // Test connection button
+        const testConnectionBtn = document.getElementById('testConnectionBtn');
+        testConnectionBtn.addEventListener('click', async () => {
+            testConnectionBtn.disabled = true;
+            testConnectionBtn.textContent = 'Testing...';
+            
+            try {
+                // Test health endpoint first
+                const healthResponse = await fetch(window.location.origin + '/health');
+                const healthData = await healthResponse.json();
+                console.log('Health check:', healthData);
+                
+                // Test intent research endpoint
+                const testResponse = await fetch(window.location.origin + '/intent-research/research-only?intent=test');
+                const testData = await testResponse.json();
+                console.log('Intent research test:', testData);
+                
+                showResult('success', `
+                    <h3>✅ Connection Test Successful!</h3>
+                    <p><strong>Server Status:</strong> ${healthData.status}</p>
+                    <p><strong>Server Version:</strong> ${healthData.version}</p>
+                    <p><strong>Intent Research Endpoint:</strong> Working ✓</p>
+                    <p>You can now use the form to research and send emails.</p>
+                `);
+            } catch (error) {
+                console.error('Connection test failed:', error);
+                showResult('error', `
+                    <h3>❌ Connection Test Failed</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <p><strong>Possible causes:</strong></p>
+                    <ul>
+                        <li>Server is not running - check terminal</li>
+                        <li>Server needs restart - stop (Ctrl+C) and run: <code>python3 run.py</code></li>
+                        <li>Port mismatch - ensure server is on port 8000</li>
+                        <li>Check browser console (F12) for more details</li>
+                    </ul>
+                `);
+            } finally {
+                testConnectionBtn.disabled = false;
+                testConnectionBtn.textContent = '🔌 Test Connection';
+            }
+        });
+    </script>
+</body>
+</html>
+

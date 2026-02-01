@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathTutorHS - High School Math Tutor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 1.4em;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .header .subtitle {
+            font-size: 0.75em;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .header-stat {
+            text-align: center;
+        }
+
+        .header-stat .label {
+            font-size: 0.7em;
+            opacity: 0.8;
+            margin-bottom: 2px;
+        }
+
+        .header-stat .value {
+            font-size: 1.1em;
+            font-weight: 700;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            word-wrap: break-word;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease-in;
+            font-size: 0.95em;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.student {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.tutor {
+            background: white;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .message.welcome {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            align-self: center;
+            text-align: center;
+            max-width: 90%;
+            font-weight: 500;
+        }
+
+        .message.correct {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: 2px solid #155724;
+        }
+
+        .message.incorrect {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: #333;
+            border: 2px solid #856404;
+        }
+
+        .message.hint {
+            background: linear-gradient(135deg, #e7f3ff 0%, #d1ecf1 100%);
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin: 10px 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.5s ease;
+            border-radius: 3px;
+        }
+
+        .celebration {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #28a745;
+            animation: celebrate 0.5s ease-in-out;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+
+        .input-container {
+            padding: 12px 15px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .input-container input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #e9ecef;
+            border-radius: 20px;
+            font-size: 0.95em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-container input:focus {
+            border-color: #667eea;
+        }
+
+        .input-container button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            white-space: nowrap;
+        }
+
+        .input-container button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .input-container button:active {
+            transform: translateY(0);
+        }
+
+        .input-container button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 20px;
+            border-left: 4px solid #c33;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 18px;
+            align-self: flex-start;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px 15px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            flex-shrink: 0;
+            max-height: 80px;
+            overflow-y: auto;
+        }
+
+        .suggestions::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .suggestions::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 2px;
+        }
+
+        .suggestion-btn {
+            padding: 6px 12px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .suggestion-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                padding: 10px;
+                gap: 10px;
+            }
+
+            .header-left {
+                flex-direction: column;
+                gap: 5px;
+                text-align: center;
+            }
+
+            .header-stats {
+                gap: 15px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .suggestions {
+                max-height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <div>
+                    <h1>MathTutorHS</h1>
+                    <div class="subtitle">Algebra • Geometry • Trigonometry • Pre-Calculus • Calculus</div>
+                </div>
+            </div>
+            <div class="header-stats" id="headerStats" style="display: none;">
+                <div class="header-stat">
+                    <div class="label">Solved</div>
+                    <div class="value" id="problemsSolved">0</div>
+                </div>
+                <div class="header-stat">
+                    <div class="label">Attempts</div>
+                    <div class="value" id="totalAttempts">0</div>
+                </div>
+                <div class="header-stat">
+                    <div class="label">Help</div>
+                    <div class="value" id="helpLevel">Hint</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-container" id="chatContainer">
+            <div class="message welcome">
+                👋 Hi! I'm MathTutorHS, your high school math tutor!<br><br>
+                I can help you with Algebra, Geometry, Trigonometry, Pre-Calculus, and Calculus. I won't give you the answers right away - instead, I'll guide you with hints and questions so you can discover the answers yourself and build deep understanding.<br><br>
+                💡 Try asking me a math question, or click one of the suggestions below to get started!
+            </div>
+        </div>
+
+        <div class="suggestions" id="suggestions">
+            <button class="suggestion-btn" onclick="sendSuggestion('Help me with derivatives')">📈 Derivatives</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('Help me with integrals')">📉 Integrals</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('Solve: 2x + 5 = 13')">🔢 Algebra</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('Find the area of a circle')">⭕ Geometry</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('Help me with trigonometry')">📐 Trigonometry</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('Explain logarithms')">📊 Pre-Calculus</button>
+        </div>
+
+        <div class="input-container">
+            <input 
+                type="text" 
+                id="messageInput" 
+                placeholder="Ask a math question or type your answer..."
+                onkeypress="handleKeyPress(event)"
+            >
+            <button id="sendButton" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = window.location.origin;
+        if (API_BASE_URL === 'file://' || API_BASE_URL === '' || API_BASE_URL.startsWith('file://')) {
+            API_BASE_URL = 'http://localhost:8000';
+        }
+
+        let threadId = null;
+        let isLoading = false;
+        let problemsSolved = parseInt(localStorage.getItem('mathTutorProblemsSolved') || '0');
+        let totalAttempts = parseInt(localStorage.getItem('mathTutorTotalAttempts') || '0');
+
+        // Initialize - get or create thread ID
+        function initThread() {
+            const stored = localStorage.getItem('mathTutorThreadId');
+            if (stored) {
+                threadId = stored;
+            } else {
+                threadId = null; // Will be created by API
+            }
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('problemsSolved').textContent = problemsSolved;
+            document.getElementById('totalAttempts').textContent = totalAttempts;
+            if (problemsSolved > 0 || totalAttempts > 0) {
+                document.getElementById('headerStats').style.display = 'flex';
+            }
+        }
+
+        initThread();
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function sendSuggestion(text) {
+            document.getElementById('messageInput').value = text;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message || isLoading) {
+                return;
+            }
+
+            // Add student message to chat
+            addMessage(message, 'student');
+            input.value = '';
+            
+            // Show typing indicator
+            const typingId = showTypingIndicator();
+            
+            // Disable input
+            setLoading(true);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/math-tutor/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        thread_id: threadId
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                // Store thread ID for future messages
+                if (data.thread_id) {
+                    threadId = data.thread_id;
+                    localStorage.setItem('mathTutorThreadId', threadId);
+                }
+
+                // Remove typing indicator
+                removeTypingIndicator(typingId);
+                
+                // Update stats
+                totalAttempts = data.attempts || totalAttempts;
+                document.getElementById('totalAttempts').textContent = totalAttempts;
+                document.getElementById('helpLevel').textContent = data.help_level === 'worked_example' ? 'Example' : 'Hint';
+                
+                // Detect if answer was correct or incorrect
+                const responseText = data.response || '';
+                const isCorrect = responseText.toLowerCase().includes('correct') || 
+                                 responseText.toLowerCase().includes('right') ||
+                                 responseText.toLowerCase().includes('excellent') ||
+                                 responseText.toLowerCase().includes('great job');
+                const isIncorrect = responseText.toLowerCase().includes('not quite') ||
+                                   responseText.toLowerCase().includes('incorrect') ||
+                                   responseText.toLowerCase().includes('try again');
+                const isHint = responseText.toLowerCase().includes('hint') ||
+                              responseText.toLowerCase().includes('think about') ||
+                              responseText.toLowerCase().includes('what do you think');
+                
+                // Add tutor response with appropriate styling
+                let messageClass = 'tutor';
+                if (isCorrect && !isIncorrect) {
+                    messageClass = 'tutor correct';
+                    problemsSolved++;
+                    localStorage.setItem('mathTutorProblemsSolved', problemsSolved);
+                    updateStats();
+                    showCelebration();
+                } else if (isIncorrect) {
+                    messageClass = 'tutor incorrect';
+                } else if (isHint) {
+                    messageClass = 'tutor hint';
+                }
+                
+                if (data.response) {
+                    addMessage(data.response, messageClass);
+                } else {
+                    addMessage("I'm here to help you with math! What would you like to work on?", 'tutor');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                removeTypingIndicator(typingId);
+                
+                let errorMessage = "I'm having trouble connecting right now. Please check your internet connection and try again.";
+                
+                if (error.message.includes('401') || error.message.includes('api key')) {
+                    errorMessage = "I need to be configured properly. Please check the server setup.";
+                } else if (error.message.includes('429') || error.message.includes('quota')) {
+                    errorMessage = "I've reached my usage limit. Please try again later.";
+                }
+                
+                addMessage(errorMessage, 'tutor');
+                addError(error.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function addMessage(text, type) {
+            const container = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            // Format text with line breaks
+            const formattedText = text.split('\n').map(line => {
+                if (line.trim()) {
+                    return line.trim();
+                }
+                return '';
+            }).filter(line => line).join('<br>');
+            
+            messageDiv.innerHTML = formattedText;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showCelebration() {
+            const container = document.getElementById('chatContainer');
+            const celebrationDiv = document.createElement('div');
+            celebrationDiv.className = 'celebration';
+            celebrationDiv.textContent = '🎉 Great Job! 🎉';
+            container.appendChild(celebrationDiv);
+            container.scrollTop = container.scrollHeight;
+            
+            // Remove celebration after 2 seconds
+            setTimeout(() => {
+                celebrationDiv.remove();
+            }, 2000);
+        }
+
+        function addError(errorText) {
+            const container = document.getElementById('chatContainer');
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.textContent = `Error: ${errorText}`;
+            container.appendChild(errorDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const container = document.getElementById('chatContainer');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = '<span></span><span></span><span></span>';
+            container.appendChild(typingDiv);
+            container.scrollTop = container.scrollHeight;
+            return 'typing-indicator';
+        }
+
+        function removeTypingIndicator(id) {
+            const indicator = document.getElementById(id);
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        function setLoading(loading) {
+            isLoading = loading;
+            const input = document.getElementById('messageInput');
+            const button = document.getElementById('sendButton');
+            
+            input.disabled = loading;
+            button.disabled = loading;
+            
+            if (loading) {
+                button.innerHTML = '<div class="loading"></div>';
+            } else {
+                button.textContent = 'Send';
+            }
+        }
+
+        // Focus input on load
+        window.addEventListener('load', () => {
+            document.getElementById('messageInput').focus();
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Review - AI-Powered Article Reviewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .input-group input[type="url"],
+        .input-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input[type="url"]:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload-label:hover {
+            background: #e9ecef;
+            border-color: #764ba2;
+        }
+
+        .file-upload-label.has-file {
+            background: #e7f3ff;
+            border-color: #667eea;
+        }
+
+        .file-name {
+            margin-top: 10px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            flex: 1;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .review-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .review-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .score-item .score-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .score-item .score-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .list-section {
+            margin-top: 15px;
+        }
+
+        .list-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .list-section li {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .list-section.strengths li {
+            border-left-color: #28a745;
+        }
+
+        .list-section.weaknesses li {
+            border-left-color: #dc3545;
+        }
+
+        .list-section.recommendations li {
+            border-left-color: #ffc107;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #c33;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 1em;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 0;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .scores {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Blog Review</h1>
+            <p>AI-Powered Article Reviewer - Get comprehensive feedback on your blog posts</p>
+        </div>
+        
+        <div class="content">
+            <div id="fileWarning" class="error" style="display: none; background: #fff3cd; color: #856404; border-left-color: #ffc107;">
+                <strong>⚠️ Warning:</strong> You're accessing this page as a file. Please access it through the web server at 
+                <a href="http://localhost:8000/blog-review-ui" style="color: #667eea; font-weight: bold;">http://localhost:8000/blog-review-ui</a>
+                for the app to work properly.
+            </div>
+            <div class="input-section">
+                <h2>Submit Your Blog/Article</h2>
+                
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('url', event)">URL</button>
+                    <button class="tab" onclick="switchTab('pdf', event)">PDF Upload</button>
+                    <button class="tab" onclick="switchTab('text', event)">Direct Text</button>
+                </div>
+
+                <div id="urlTab" class="tab-content active">
+                    <div class="input-group">
+                        <label for="blogUrl">Blog/Article URL</label>
+                        <input 
+                            type="url" 
+                            id="blogUrl" 
+                            placeholder="https://example.com/article"
+                        >
+                    </div>
+                    <div class="button-group">
+                        <button id="reviewUrlButton" onclick="reviewFromUrl()">
+                            Review Article
+                        </button>
+                    </div>
+                </div>
+
+                <div id="pdfTab" class="tab-content">
+                    <div class="input-group">
+                        <label>Upload PDF File</label>
+                        <div class="file-upload">
+                            <input 
+                                type="file" 
+                                id="pdfFile" 
+                                accept=".pdf"
+                                onchange="handleFileSelect(event)"
+                            >
+                            <label for="pdfFile" class="file-upload-label" id="fileUploadLabel">
+                                <span>📄 Click to select PDF file or drag and drop</span>
+                            </label>
+                        </div>
+                        <div id="fileName" class="file-name" style="display: none;"></div>
+                    </div>
+                    <div class="button-group">
+                        <button id="reviewPdfButton" onclick="reviewFromPdf()">
+                            Review PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div id="textTab" class="tab-content">
+                    <div class="input-group">
+                        <label for="blogText">Paste Blog Content</label>
+                        <textarea 
+                            id="blogText" 
+                            placeholder="Paste your blog/article content here..."
+                        ></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button id="reviewTextButton" onclick="reviewFromText()">
+                            Review Content
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="errorMessage" class="error" style="display: none;"></div>
+
+            <div id="resultsSection" class="results-section">
+                <div class="review-card">
+                    <h3>📊 Overall Summary</h3>
+                    <p id="reviewSummary"></p>
+                </div>
+
+                <div class="review-card">
+                    <h3>📈 Scores</h3>
+                    <div class="scores" id="scoresContainer"></div>
+                </div>
+
+                <div class="review-card">
+                    <h3>✅ Strengths</h3>
+                    <div class="list-section strengths">
+                        <ul id="strengthsList"></ul>
+                    </div>
+                </div>
+
+                <div class="review-card">
+                    <h3>⚠️ Areas for Improvement</h3>
+                    <div class="list-section weaknesses">
+                        <ul id="weaknessesList"></ul>
+                    </div>
+                </div>
+
+                <div class="review-card">
+                    <h3>💡 Recommendations</h3>
+                    <div class="list-section recommendations">
+                        <ul id="recommendationsList"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Determine API base URL - use localhost if opened as file
+        let API_BASE_URL = window.location.origin;
+        if (API_BASE_URL === 'file://' || API_BASE_URL === '' || API_BASE_URL.startsWith('file://')) {
+            API_BASE_URL = 'http://localhost:8000';
+            console.warn('⚠️ Page opened as file. Using http://localhost:8000 as API base URL.');
+            console.warn('💡 Tip: Access the app at http://localhost:8000/blog-review-ui instead');
+            // Show warning in UI
+            document.addEventListener('DOMContentLoaded', function() {
+                const warning = document.getElementById('fileWarning');
+                if (warning) {
+                    warning.style.display = 'block';
+                }
+            });
+        }
+        let isLoading = false;
+
+        function switchTab(tabName, event) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            if (event && event.target) {
+                event.target.classList.add('active');
+            } else {
+                // Fallback: find the button by text
+                document.querySelectorAll('.tab').forEach(tab => {
+                    if (tab.textContent.trim().toLowerCase().includes(tabName.toLowerCase())) {
+                        tab.classList.add('active');
+                    }
+                });
+            }
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const label = document.getElementById('fileUploadLabel');
+                const fileName = document.getElementById('fileName');
+                label.classList.add('has-file');
+                label.innerHTML = `📄 ${file.name}`;
+                fileName.textContent = `Selected: ${file.name}`;
+                fileName.style.display = 'block';
+            }
+        }
+
+        async function reviewFromUrl() {
+            const url = document.getElementById('blogUrl').value.trim();
+            
+            if (!url) {
+                showError('Please enter a valid URL');
+                return;
+            }
+
+            setLoading(true, 'reviewUrlButton');
+            hideError();
+            hideResults();
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/blog-review/review`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        blog_url: url
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || `HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayResults(data);
+
+            } catch (error) {
+                console.error('Error:', error);
+                let errorMsg = 'Failed to review blog. ';
+                if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+                    errorMsg += 'Please make sure the server is running at ' + API_BASE_URL + '. Check the console for more details.';
+                } else {
+                    errorMsg += error.message || 'Please try again.';
+                }
+                showError(errorMsg);
+            } finally {
+                setLoading(false, 'reviewUrlButton');
+            }
+        }
+
+        async function reviewFromPdf() {
+            const fileInput = document.getElementById('pdfFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showError('Please select a PDF file');
+                return;
+            }
+
+            setLoading(true, 'reviewPdfButton');
+            hideError();
+            hideResults();
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch(`${API_BASE_URL}/blog-review/review-pdf`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || `HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayResults(data);
+
+            } catch (error) {
+                console.error('Error:', error);
+                let errorMsg = 'Failed to review PDF. ';
+                if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+                    errorMsg += 'Please make sure the server is running at ' + API_BASE_URL + '. Check the console for more details.';
+                } else {
+                    errorMsg += error.message || 'Please try again.';
+                }
+                showError(errorMsg);
+            } finally {
+                setLoading(false, 'reviewPdfButton');
+            }
+        }
+
+        async function reviewFromText() {
+            const text = document.getElementById('blogText').value.trim();
+            
+            if (!text) {
+                showError('Please enter blog content');
+                return;
+            }
+
+            if (text.length < 100) {
+                showError('Please provide at least 100 characters of content');
+                return;
+            }
+
+            setLoading(true, 'reviewTextButton');
+            hideError();
+            hideResults();
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/blog-review/review`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        blog_content: text
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || `HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayResults(data);
+
+            } catch (error) {
+                console.error('Error:', error);
+                let errorMsg = 'Failed to review content. ';
+                if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+                    errorMsg += 'Please make sure the server is running. ';
+                    errorMsg += 'Access the app at <a href="http://localhost:8000/blog-review-ui" style="color: #667eea;">http://localhost:8000/blog-review-ui</a> instead of opening the file directly.';
+                } else {
+                    errorMsg += error.message || 'Please try again.';
+                }
+                showError(errorMsg);
+            } finally {
+                setLoading(false, 'reviewTextButton');
+            }
+        }
+
+        function displayResults(data) {
+            // Display summary
+            document.getElementById('reviewSummary').textContent = data.review_summary || 'No summary available';
+
+            // Display scores
+            const scoresContainer = document.getElementById('scoresContainer');
+            scoresContainer.innerHTML = '';
+            
+            if (data.score && Object.keys(data.score).length > 0) {
+                for (const [key, value] of Object.entries(data.score)) {
+                    const scoreItem = document.createElement('div');
+                    scoreItem.className = 'score-item';
+                    scoreItem.innerHTML = `
+                        <div class="score-label">${key.charAt(0).toUpperCase() + key.slice(1)}</div>
+                        <div class="score-value">${value.toFixed(1)}</div>
+                    `;
+                    scoresContainer.appendChild(scoreItem);
+                }
+            } else {
+                scoresContainer.innerHTML = '<p>No scores available</p>';
+            }
+
+            // Display strengths
+            const strengthsList = document.getElementById('strengthsList');
+            strengthsList.innerHTML = '';
+            if (data.strengths && data.strengths.length > 0) {
+                data.strengths.forEach(strength => {
+                    const li = document.createElement('li');
+                    li.textContent = strength;
+                    strengthsList.appendChild(li);
+                });
+            } else {
+                strengthsList.innerHTML = '<li>No strengths listed</li>';
+            }
+
+            // Display weaknesses
+            const weaknessesList = document.getElementById('weaknessesList');
+            weaknessesList.innerHTML = '';
+            if (data.weaknesses && data.weaknesses.length > 0) {
+                data.weaknesses.forEach(weakness => {
+                    const li = document.createElement('li');
+                    li.textContent = weakness;
+                    weaknessesList.appendChild(li);
+                });
+            } else {
+                weaknessesList.innerHTML = '<li>No weaknesses listed</li>';
+            }
+
+            // Display recommendations
+            const recommendationsList = document.getElementById('recommendationsList');
+            recommendationsList.innerHTML = '';
+            if (data.recommendations && data.recommendations.length > 0) {
+                data.recommendations.forEach(recommendation => {
+                    const li = document.createElement('li');
+                    li.textContent = recommendation;
+                    recommendationsList.appendChild(li);
+                });
+            } else {
+                recommendationsList.innerHTML = '<li>No recommendations available</li>';
+            }
+
+            // Show results section
+            showResults();
+
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function setLoading(loading, buttonId) {
+            isLoading = loading;
+            const button = document.getElementById(buttonId);
+            
+            button.disabled = loading;
+            
+            if (loading) {
+                button.innerHTML = '<div class="loading"></div> Reviewing...';
+            } else {
+                switch(buttonId) {
+                    case 'reviewUrlButton':
+                        button.textContent = 'Review Article';
+                        break;
+                    case 'reviewPdfButton':
+                        button.textContent = 'Review PDF';
+                        break;
+                    case 'reviewTextButton':
+                        button.textContent = 'Review Content';
+                        break;
+                }
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.innerHTML = message; // Use innerHTML to support links
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        function showResults() {
+            document.getElementById('resultsSection').classList.add('show');
+        }
+
+        function hideResults() {
+            document.getElementById('resultsSection').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
+
